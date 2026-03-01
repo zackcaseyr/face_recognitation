@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width: 480px;">
+  <h2>Enroll New Face</h2>
+  <form method="post">
+    <label>Person Name</label><br/>
+    <input type="text" name="person_name" required/><br/><br/>
+    <label>Camera Index</label><br/>
+    <input type="number" name="camera_index" value="0" min="0"/><br/><br/>
+    <button type="submit">Capture + Enroll</button>
+  </form>
+  <p><small>Tip: person should face camera with clear lighting.</small></p>
+</div>
+{% endblock %}
