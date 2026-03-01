@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Live Attendance</h2>
+  <label for="cameraSelect">Camera:</label>
+  <select id="cameraSelect"></select>
+  <button onclick="refreshFeed()">Start/Refresh</button>
+  <div style="margin-top:1rem;">
+    <img id="feed" alt="video feed" style="width: 720px; max-width: 100%; border-radius: 8px;"/>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Recent Attendance Logs</h3>
+  <table>
+    <thead><tr><th>Person</th><th>Camera</th><th>Liveness</th><th>Confidence</th><th>Timestamp</th></tr></thead>
+    <tbody>
+    {% for row in logs %}
+      <tr>
+        <td>{{ row.person_name }}</td>
+        <td>{{ row.camera_index }}</td>
+        <td>{{ '%.2f'|format(row.liveness_score) }}</td>
+        <td>{{ '%.2f'|format(row.confidence) }}</td>
+        <td>{{ row.timestamp }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+async function loadCameras() {
+  const r = await fetch('/api/cameras');
+  const data = await r.json();
+  const sel = document.getElementById('cameraSelect');
+  sel.innerHTML = '';
+  if (!data.cameras.length) {
+    sel.innerHTML = '<option value="0">0 (default)</option>';
+  } else {
+    data.cameras.forEach(i => {
+      const o = document.createElement('option');
+      o.value = i; o.textContent = `Camera ${i}`;
+      sel.appendChild(o);
+    });
+  }
+}
+
+function refreshFeed() {
+  const idx = document.getElementById('cameraSelect').value || 0;
+  document.getElementById('feed').src = `/video_feed?camera_index=${idx}&t=${Date.now()}`;
+}
+
+loadCameras().then(refreshFeed);
+</script>
+{% endblock %}
